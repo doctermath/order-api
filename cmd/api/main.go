@@ -38,9 +38,6 @@ var nextID int64 = 1
 
 func main() {
 	var err error
-
-	// username:password@tcp(host:port)/dbname?param=value
-	// dsn := "postgres://yordan:AlternateVersion78&*@localhost:5432/orders_db?sslmode=disable"
 	dsn := "yordan:AlternateVersion78&*@tcp(localhost:3306)/orders_db?parseTime=true&utf8mb4&loc=Local"
 
 	db, err = sql.Open("mysql", dsn)
@@ -60,15 +57,6 @@ func main() {
 
 	log.Fatal(app.Listen(":8080"))
 
-	/*r := gin.Default()
-
-	r.GET("/health", healthHandler)
-	r.GET("/orders", listOrderHandler)
-	r.POST("/orders", createOrderHandler)
-
-	if err := r.Run(":8080"); err != nil {
-		log.Fatal(err)
-	}*/
 }
 
 func healthHandler(c *fiber.Ctx) error {
@@ -88,8 +76,6 @@ func listOrderHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "failed to list orders",
 		})
-		// c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to list orders"})
-		// return
 	}
 	defer rows.Close()
 
@@ -104,15 +90,12 @@ func listOrderHandler(c *fiber.Ctx) error {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"error": "failed to read orders",
 			})
-			// c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to read orders"})
-			// return
 		}
 
 		o.Status = OrderStatus(status)
 		out = append(out, o)
 	}
 	return c.JSON(out)
-	// c.IndentedJSON(http.StatusOK, out)
 }
 
 func createOrderHandler(c *fiber.Ctx) error {
@@ -122,8 +105,6 @@ func createOrderHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": err.Error(),
 		})
-		// c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		// return
 	}
 
 	res, err := db.Exec(`
@@ -136,8 +117,6 @@ func createOrderHandler(c *fiber.Ctx) error {
 		c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "failed to create new order",
 		})
-		// c.IndentedJSON(http.StatusInternalServerError, gin.H{"error": "failed to create order"})
-		// return
 	}
 
 	id, err := res.LastInsertId()
@@ -146,9 +125,6 @@ func createOrderHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "failed to fetch last inserted ID",
 		})
-
-		// c.IndentedJSON(http.StatusInternalServerError, gin.H{"error": "Failed to get last inserted id"})
-		// return
 	}
 
 	// select the data after insert
@@ -166,12 +142,8 @@ func createOrderHandler(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": "failed to fetch created order",
 		})
-
-		// c.IndentedJSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch created order"})
-		// return
 	}
 
 	o.Status = OrderStatus(status)
 	return c.JSON(o)
-	// c.IndentedJSON(http.StatusCreated, o)
 }
