@@ -1,8 +1,6 @@
-module example/order-api
+module order-api
 
-go 1.23.0
-
-toolchain go1.24.12
+go 1.22.2
 
 require (
 	github.com/go-sql-driver/mysql v1.9.3
@@ -21,5 +19,5 @@ require (
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
 	github.com/valyala/fasthttp v1.51.0 // indirect
 	github.com/valyala/tcplisten v1.0.0 // indirect
-	golang.org/x/sys v0.35.0 // indirect
+	golang.org/x/sys v0.28.0 // indirect
 )
