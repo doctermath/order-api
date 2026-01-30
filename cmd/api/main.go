@@ -22,7 +22,11 @@ func main() {
 	app := fiber.New()
 
 	app.Get("/health", func(c *fiber.Ctx) error {
-		return c.JSON(fiber.Map{"status": "fiber cleaned ok"})
+		return c.JSON(fiber.Map{"status": "fiber windows mode"})
+	})
+
+	app.Get("/hello", func(c *fiber.Ctx) error {
+		return c.Status(fiber.StatusAccepted).JSON(fiber.Map{"Hello": "World"})
 	})
 
 	orders.RegisterRoutes(app, db)

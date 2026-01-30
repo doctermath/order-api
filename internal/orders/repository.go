@@ -116,13 +116,21 @@ func (r *Repository) Delete(id int64) error {
 	return o, nil
 }*/
 
-func (r *Repository) List() ([]Order, error) {
+func (r *Repository) List(limit, offset int) ([]Order, error) {
+	if limit <= 0 {
+		limit = 3
+	}
+	if offset < 0 {
+		offset = 0
+	}
+
 	// get list order from database
 	rows, err := r.db.Query(`
 		SELECT id, title, description, status, created_at, updated_at
 		FROM orders
 		ORDER BY id
-	`)
+		LIMIT ? OFFSET ?
+	`, limit, offset)
 
 	if err != nil {
 		return nil, err
