@@ -19,14 +19,18 @@ func main() {
 	}
 	defer db.Close()
 
-	app := fiber.New()
-
-	app.Get("/health", func(c *fiber.Ctx) error {
-		return c.JSON(fiber.Map{"status": "fiber windows mode"})
+	// fiber app
+	app := fiber.New(fiber.Config{
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			log.Println("Fiber Error:", err)
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		},
 	})
 
-	app.Get("/hello", func(c *fiber.Ctx) error {
-		return c.Status(fiber.StatusAccepted).JSON(fiber.Map{"Hello": "World"})
+	app.Get("/health", func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{"status": "ok"})
 	})
 
 	orders.RegisterRoutes(app, db)

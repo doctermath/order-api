@@ -28,11 +28,12 @@ func (r *Repository) UpdateStatus(id int64, newStatus Status) (Order, error) {
 	}
 
 	affected, err := res.RowsAffected()
+
 	if err != nil {
 		return Order{}, err
 	}
 	if affected == 0 {
-		return Order{}, ErrNotFound
+		return Order{}, errors.New("failed to update orders")
 	}
 
 	var o Order
@@ -96,26 +97,6 @@ func (r *Repository) Delete(id int64) error {
 	return nil
 }
 
-/*func (r *Repository) GetOne(id int64) (Order, error) {
-	var o Order
-
-	row, err := r.db.Query(`
-		SELECT id, title, description, status, created_at, modified_at
-		FROM orders
-		WHERE id = ?
-	`, id)
-
-	if err != nil {
-		log.Println("select error:", err)
-		return Order{}, err
-	}
-	defer row.Close()
-
-	row.Scan(&o.Title, &o.Description, &o.Status, &o.CreatedAt, &o.UpdatedAt)
-
-	return o, nil
-}*/
-
 func (r *Repository) List(limit, offset int) ([]Order, error) {
 	if limit <= 0 {
 		limit = 3
@@ -124,7 +105,6 @@ func (r *Repository) List(limit, offset int) ([]Order, error) {
 		offset = 0
 	}
 
-	// get list order from database
 	rows, err := r.db.Query(`
 		SELECT id, title, description, status, created_at, updated_at
 		FROM orders
@@ -169,7 +149,7 @@ func (r *Repository) Create(title, description string) (Order, error) {
 	id, err := res.LastInsertId()
 	if err != nil {
 		log.Println("fetch last inserId error:", err)
-		return Order{}, nil
+		return Order{}, err
 	}
 
 	// select the data after insert

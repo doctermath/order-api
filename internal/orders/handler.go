@@ -33,11 +33,20 @@ type createOrderRequest struct {
 	Description string `json:"description"`
 }
 
-func (h *Handler) updateStatus(c *fiber.Ctx) error {
+func parseIDParam(c *fiber.Ctx) (int64, error) {
 	idParam := c.Params("id")
 	id, err := strconv.ParseInt(idParam, 10, 64)
 	if err != nil || id <= 0 {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "invalid id"})
+		return 0, fiber.NewError(fiber.StatusBadRequest, "invalid ID")
+	}
+	return id, nil
+}
+
+func (h *Handler) updateStatus(c *fiber.Ctx) error {
+	id, err := parseIDParam(c)
+	if err != nil {
+		fe := err.(*fiber.Error)
+		return c.Status(fe.Code).JSON(fiber.Map{"error": fe.Message})
 	}
 
 	var req updateStatusRequest
@@ -52,7 +61,7 @@ func (h *Handler) updateStatus(c *fiber.Ctx) error {
 	order, err := h.repo.UpdateStatus(id, req.Status)
 	if err != nil {
 		if err == ErrNotFound {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "invalid id"})
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "orders not found"})
 		}
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "failed to update status"})
 	}
@@ -60,11 +69,10 @@ func (h *Handler) updateStatus(c *fiber.Ctx) error {
 }
 
 func (h *Handler) getByID(c *fiber.Ctx) error {
-	idParam := c.Params("id")
-
-	id, err := strconv.ParseInt(idParam, 10, 64)
-	if err != nil || id <= 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "invalid id"})
+	id, err := parseIDParam(c)
+	if err != nil {
+		fe := err.(*fiber.Error)
+		return c.Status(fe.Code).JSON(fiber.Map{"error": fe.Message})
 	}
 
 	order, err := h.repo.GetByID(id)
@@ -80,11 +88,10 @@ func (h *Handler) getByID(c *fiber.Ctx) error {
 }
 
 func (h *Handler) delete(c *fiber.Ctx) error {
-	idParam := c.Params("id")
-
-	id, err := strconv.ParseInt(idParam, 10, 64)
-	if err != nil || id <= 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "invalid id"})
+	id, err := parseIDParam(c)
+	if err != nil {
+		fe := err.(*fiber.Error)
+		return c.Status(fe.Code).JSON(fiber.Map{"error": fe.Message})
 	}
 
 	err = h.repo.Delete(id)
